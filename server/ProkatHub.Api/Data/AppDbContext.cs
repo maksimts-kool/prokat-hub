@@ -14,6 +14,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<RentalStatusHistory> RentalStatusHistory => Set<RentalStatusHistory>();
     public DbSet<DiscountTier> DiscountTiers => Set<DiscountTier>();
     public DbSet<LateFee> LateFees => Set<LateFee>();
+    public DbSet<Review> Reviews => Set<Review>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

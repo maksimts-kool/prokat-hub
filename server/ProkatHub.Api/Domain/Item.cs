@@ -21,4 +21,5 @@ public class Item
     public DateTimeOffset CreatedAt { get; set; }
 
     public List<Rental> Rentals { get; set; } = [];
+    public List<Review> Reviews { get; set; } = [];
 }

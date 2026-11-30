@@ -248,6 +248,7 @@ export const getPostApiRentalsUrl = () => {
  * The price, discount and deposit are calculated on the server, as in `GET /api/rentals/quote`.
  * Returns 409 when a Booked, Issued or Overdue rental already takes any of the days.
  * An item that is out past its end date stays taken until today.
+ * Also returns 409 (with `errors.Details`) when the customer has not filled in their personal details.
  * @summary Books an item for the signed-in customer (Customer).
  */
 export const postApiRentals = async (
@@ -309,6 +310,7 @@ export type PostApiRentalsMutationVariables = { data: BodyType<CreateRentalReque
  * The price, discount and deposit are calculated on the server, as in `GET /api/rentals/quote`.
  * Returns 409 when a Booked, Issued or Overdue rental already takes any of the days.
  * An item that is out past its end date stays taken until today.
+ * Also returns 409 (with `errors.Details`) when the customer has not filled in their personal details.
  * @summary Books an item for the signed-in customer (Customer).
  */
 export const usePostApiRentals = <

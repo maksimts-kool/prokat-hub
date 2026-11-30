@@ -160,6 +160,72 @@
         ]
       }
     },
+    "/api/auth/me/details": {
+      "put": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Saves the signed-in user's personal details (name, phone, date of birth, address).",
+        "description": "The details are optional when signing up, but a customer needs them before booking.\nThe user must be at least 18. Returns the updated user.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDetailsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDetailsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDetailsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/categories": {
       "get": {
         "tags": [
@@ -1056,7 +1122,7 @@
           "Rentals"
         ],
         "summary": "Books an item for the signed-in customer (Customer).",
-        "description": "The price, discount and deposit are calculated on the server, as in `GET /api/rentals/quote`.\nReturns 409 when a Booked, Issued or Overdue rental already takes any of the days.\nAn item that is out past its end date stays taken until today.",
+        "description": "The price, discount and deposit are calculated on the server, as in `GET /api/rentals/quote`.\nReturns 409 when a Booked, Issued or Overdue rental already takes any of the days.\nAn item that is out past its end date stays taken until today.\nAlso returns 409 (with `errors.Details`) when the customer has not filled in their personal details.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1585,6 +1651,207 @@
           }
         ]
       }
+    },
+    "/api/items/{itemId}/reviews": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "An item's reviews, newest first, with the average rating.",
+        "description": "Anyone can read reviews. When a customer is signed in, `canReview` says whether they may write one\n(they must have returned the item) and `myReview` holds their own review, if any.",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemReviewsDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/items/{itemId}/reviews/mine": {
+      "put": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Writes or edits the signed-in customer's review of an item (Customer).",
+        "description": "A customer can review an item only after they have rented and returned it (403 otherwise).\nEach customer has one review per item; sending it again replaces the rating and comment.",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveReviewRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveReviewRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/reviews/{id}": {
+      "delete": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Deletes a review (its author, Staff or Admin).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1918,6 +2185,66 @@
           }
         },
         "description": "Body of `POST /api/items` and `PUT /api/items/{id}`."
+      },
+      "ItemReviewsDto": {
+        "required": [
+          "itemId",
+          "averageRating",
+          "reviewCount",
+          "ratingCounts",
+          "reviews",
+          "canReview",
+          "myReview"
+        ],
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageRating": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Average stars rounded to one decimal, or null when there are no reviews.",
+            "format": "double"
+          },
+          "reviewCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ratingCounts": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "How many reviews gave 1, 2, 3, 4 and 5 stars (index 0 is 1 star)."
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewDto"
+            }
+          },
+          "canReview": {
+            "type": "boolean",
+            "description": "True when the signed-in customer has returned this item, so they may write (or edit) a review."
+          },
+          "myReview": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The signed-in user's own review of this item, if any.",
+                "$ref": "#/components/schemas/ReviewDto"
+              }
+            ]
+          }
+        },
+        "description": "All reviews of an item, newest first, with the rating summary."
       },
       "ItemSpecificationDto": {
         "required": [
@@ -2406,6 +2733,73 @@
           "Cancelled"
         ]
       },
+      "ReviewDto": {
+        "required": [
+          "id",
+          "rating",
+          "comment",
+          "authorName",
+          "createdAt",
+          "updatedAt",
+          "isMine"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rating": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "authorName": {
+            "type": "string",
+            "description": "The reviewer's first name and last initial, e.g. \"Mari T.\"."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "isMine": {
+            "type": "boolean",
+            "description": "True when the signed-in user wrote this review."
+          }
+        }
+      },
+      "SaveReviewRequest": {
+        "required": [
+          "rating",
+          "comment"
+        ],
+        "type": "object",
+        "properties": {
+          "rating": {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "comment": {
+            "maxLength": 1000,
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Body of `PUT /api/items/{itemId}/reviews/mine`. Rules: SaveReviewRequestValidator."
+      },
       "StaffRentalDto": {
         "required": [
           "id",
@@ -2529,12 +2923,63 @@
         },
         "description": "A rental as staff see it: the customer's rental plus who booked it and when it was issued and returned."
       },
+      "UpdateUserDetailsRequest": {
+        "required": [
+          "fullName",
+          "phoneNumber",
+          "dateOfBirth",
+          "addressLine",
+          "city",
+          "postalCode"
+        ],
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "maxLength": 120,
+            "minLength": 2,
+            "type": "string"
+          },
+          "phoneNumber": {
+            "maxLength": 30,
+            "minLength": 1,
+            "pattern": "^\\+?[0-9][0-9 ()\\-]{5,}$",
+            "type": "string"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date"
+          },
+          "addressLine": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "city": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "postalCode": {
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9 \\-]*$",
+            "type": "string"
+          }
+        },
+        "description": "Body of `PUT /api/auth/me/details`: the personal details needed for booking.\nRules: UpdateUserDetailsRequestValidator; the customer must be at least 18."
+      },
       "UserDto": {
         "required": [
           "id",
           "email",
           "fullName",
-          "roles"
+          "roles",
+          "phoneNumber",
+          "dateOfBirth",
+          "addressLine",
+          "city",
+          "postalCode",
+          "hasDetails"
         ],
         "type": "object",
         "properties": {
@@ -2553,6 +2998,41 @@
             "items": {
               "type": "string"
             }
+          },
+          "phoneNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dateOfBirth": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "addressLine": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "city": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "postalCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hasDetails": {
+            "type": "boolean",
+            "description": "True when the phone, date of birth and address are all filled in, so the user can book."
           }
         }
       },
@@ -2626,6 +3106,9 @@
     },
     {
       "name": "Reports"
+    },
+    {
+      "name": "Reviews"
     }
   ]
 }

@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { useGetApiAuthMe, getGetApiAuthMeQueryKey } from '@/api/generated/auth/auth'
-import type { AuthResponse } from '@/api/generated/model'
+import type { AuthResponse, UserDto } from '@/api/generated/model'
 import { isApiError, onUnauthorized } from '@/api/http-client'
 import { AuthContext, type AuthContextValue, type AuthStatus } from '@/auth/auth-context'
 import { authPath } from '@/auth/return-path'
@@ -138,6 +138,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   )
 
+  const updateUser = useCallback(
+    (updated: UserDto) => queryClient.setQueryData(getGetApiAuthMeQueryKey(), updated),
+    [queryClient],
+  )
+
   const signOut = useCallback(() => {
     endSession()
     void navigate('/', { replace: true })
@@ -149,9 +154,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       hasRole: (...roles: Role[]) => user !== null && hasAnyRole(user.roles, roles),
       signIn,
+      updateUser,
       signOut,
     }),
-    [status, user, signIn, signOut],
+    [status, user, signIn, updateUser, signOut],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

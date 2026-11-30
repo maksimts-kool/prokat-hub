@@ -10,4 +10,16 @@ export interface UserDto {
   email: string
   fullName: string
   roles: string[]
+  /** @nullable */
+  phoneNumber: string | null
+  /** @nullable */
+  dateOfBirth: string | null
+  /** @nullable */
+  addressLine: string | null
+  /** @nullable */
+  city: string | null
+  /** @nullable */
+  postalCode: string | null
+  /** True when the phone, date of birth and address are all filled in, so the user can book. */
+  hasDetails: boolean
 }

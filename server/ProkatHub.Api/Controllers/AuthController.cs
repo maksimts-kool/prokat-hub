@@ -39,4 +39,18 @@ public sealed class AuthController(IAuthService auth) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<UserDto>> Me(CancellationToken cancellationToken) =>
         Ok(await auth.GetUserAsync(User.GetUserId(), cancellationToken));
+
+    /// <summary>Saves the signed-in user's personal details (name, phone, date of birth, address).</summary>
+    /// <remarks>
+    /// The details are optional when signing up, but a customer needs them before booking.
+    /// The user must be at least 18. Returns the updated user.
+    /// </remarks>
+    [HttpPut("me/details")]
+    [Authorize]
+    [ProducesResponseType<UserDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<UserDto>> UpdateDetails(
+        UpdateUserDetailsRequest request, CancellationToken cancellationToken) =>
+        Ok(await auth.UpdateDetailsAsync(User.GetUserId(), request, cancellationToken));
 }

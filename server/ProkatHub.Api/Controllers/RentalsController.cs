@@ -11,7 +11,7 @@ namespace ProkatHub.Api.Controllers;
 [ApiController]
 [Route("api/rentals")]
 [Produces("application/json")]
-public sealed class RentalsController(IRentalService rentals) : ControllerBase
+public sealed class RentalsController(IRentalService rentals, IAuthService auth) : ControllerBase
 {
     /// <summary>All rentals for the staff desk, newest start date first (Staff, Admin).</summary>
     /// <remarks>
@@ -89,6 +89,7 @@ public sealed class RentalsController(IRentalService rentals) : ControllerBase
     /// The price, discount and deposit are calculated on the server, as in <c>GET /api/rentals/quote</c>.
     /// Returns 409 when a Booked, Issued or Overdue rental already takes any of the days.
     /// An item that is out past its end date stays taken until today.
+    /// Also returns 409 (with <c>errors.Details</c>) when the customer has not filled in their personal details.
     /// </remarks>
     [HttpPost]
     [Authorize(Policy = Policies.Customer)]
@@ -100,6 +101,7 @@ public sealed class RentalsController(IRentalService rentals) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<RentalDto>> Create(CreateRentalRequest request, CancellationToken cancellationToken)
     {
+        await auth.EnsureCanBookAsync(User.GetUserId(), cancellationToken);
         // CreateRentalRequestValidator guarantees all three values before the action runs.
         var rental = await rentals.CreateAsync(
             User.GetUserId(), request.ItemId!.Value, request.From!.Value, request.To!.Value, cancellationToken);

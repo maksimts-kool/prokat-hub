@@ -20,6 +20,8 @@ import { ItemPage } from '@/pages/item-page'
 import { LoginPage } from '@/pages/login-page'
 import { NotFoundPage } from '@/pages/not-found-page'
 import { RegisterPage } from '@/pages/register-page'
+import { ProfilePage } from '@/pages/dashboard/profile-page'
+import { WelcomePage } from '@/pages/welcome-page'
 import { LiveAvailabilityProvider } from '@/realtime/live-availability-provider'
 
 export const router = createBrowserRouter(
@@ -89,9 +91,19 @@ export const router = createBrowserRouter(
                       handle: { section: 'reports' } satisfies DashboardHandle,
                       children: [{ path: 'reports', element: <ReportsPage /> }],
                     },
+                    {
+                      path: 'profile',
+                      element: <ProfilePage />,
+                      handle: { section: 'profile' } satisfies DashboardHandle,
+                    },
                   ],
                 },
               ],
+            },
+            // Right after signing up: fill in personal details now, or skip and do it later.
+            {
+              element: <RequireAuth />,
+              children: [{ path: 'welcome', element: <WelcomePage /> }],
             },
             // The pages' old addresses, from before they moved into the dashboard.
             { path: 'rentals', element: <Navigate to="/dashboard/rentals" replace /> },

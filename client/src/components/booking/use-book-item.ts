@@ -16,23 +16,30 @@ import {
 import { isApiError } from '@/api/http-client'
 import { errorsShownInline } from '@/api/query-client'
 import { useAuth } from '@/auth/auth-context'
-import { authPath } from '@/auth/return-path'
+import { authPath, detailsPath } from '@/auth/return-path'
 import { pageRoles } from '@/auth/roles'
 import { useFormat } from '@/i18n/format'
 import { bookingDatesError } from '@/lib/booking-schema'
 
 /**
- * Who may press Book: `customer` books, `guest` is sent to the login page first, `staff` (and
- * admins) cannot book from their account, and `loading` waits for the stored session to be checked.
+ * Who may press Book: `customer` books, `guest` is sent to the login page first, `needsDetails` is a
+ * customer who must fill in their personal details first, `staff` (and admins) cannot book from their
+ * account, and `loading` waits for the stored session to be checked.
  */
-export type BookingAccess = 'customer' | 'guest' | 'staff' | 'loading'
+export type BookingAccess = 'customer' | 'needsDetails' | 'guest' | 'staff' | 'loading'
 
 /** Whether the current user may book, see {@link BookingAccess}. */
 export function useBookingAccess(): BookingAccess {
-  const { status, hasRole } = useAuth()
+  const { status, user, hasRole } = useAuth()
   if (status === 'loading') return 'loading'
   if (status === 'guest') return 'guest'
-  return hasRole(...pageRoles.rentals) ? 'customer' : 'staff'
+  if (!hasRole(...pageRoles.rentals)) return 'staff'
+  return user?.hasDetails ? 'customer' : 'needsDetails'
+}
+
+/** A 409 from `POST /api/rentals` because the customer's personal details are missing. */
+export function isMissingDetailsError(error: unknown): boolean {
+  return isApiError(error) && error.status === 409 && 'Details' in (error.problem?.errors ?? {})
 }
 
 /**
@@ -65,6 +72,12 @@ export function useBookItem(itemId: number, itemName: string) {
       void navigate(authPath(location.pathname + location.search))
       return
     }
+    if (access === 'needsDetails') {
+      // The details page sends the customer back here, to the same dates, after saving.
+      toast.info(t('details.neededToBook'))
+      void navigate(detailsPath(location.pathname + location.search))
+      return
+    }
     if (access !== 'customer' || create.isPending) return
 
     const invalid = bookingDatesError(t, dates)
@@ -88,6 +101,11 @@ export function useBookItem(itemId: number, itemName: string) {
           void navigate('/dashboard/rentals')
         },
         onError: (error) => {
+          if (isMissingDetailsError(error)) {
+            toast.info(t('details.neededToBook'))
+            void navigate(detailsPath(location.pathname + location.search))
+            return
+          }
           if (isApiError(error) && error.status === 409) void refreshAvailability()
         },
       },

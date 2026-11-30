@@ -5,6 +5,7 @@ import {
   ClipboardList,
   LayoutDashboard,
   type LucideIcon,
+  UserPen,
 } from 'lucide-react'
 import { useAuth } from '@/auth/auth-context'
 import { pageRoles, type Role } from '@/auth/roles'
@@ -31,6 +32,7 @@ export const dashboardNavItems: DashboardNavItem[] = [
   { to: '/dashboard/desk', section: 'desk', icon: ClipboardList, roles: pageRoles.desk },
   { to: '/dashboard/catalogue', section: 'catalogue', icon: Boxes, roles: pageRoles.catalogue },
   { to: '/dashboard/reports', section: 'reports', icon: ChartColumn, roles: pageRoles.reports },
+  { to: '/dashboard/profile', section: 'profile', icon: UserPen },
 ]
 
 /** The dashboard links the current user may open. */

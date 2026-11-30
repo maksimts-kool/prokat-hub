@@ -32,6 +32,8 @@ public sealed class DatabaseInitializer(
         {
             await SeedDemoCatalogueAsync(cancellationToken);
             await SeedDemoRentalsAsync(cancellationToken);
+            await SeedDemoCustomerDetailsAsync();
+            await SeedDemoReviewsAsync(cancellationToken);
         }
     }
 
@@ -271,6 +273,62 @@ public sealed class DatabaseInitializer(
         db.Rentals.AddRange(upcoming, issued, returned, longReturned, overdue, cancelled);
         await db.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Seeded demo rentals");
+    }
+
+    /// <summary>The demo customer gets personal details, so it can book right away.</summary>
+    private async Task SeedDemoCustomerDetailsAsync()
+    {
+        var customer = await FindSeedUserAsync(Roles.Customer);
+        if (customer is null || customer.HasDetails)
+        {
+            return;
+        }
+
+        customer.PhoneNumber ??= "+372 5123 4567";
+        customer.DateOfBirth ??= new DateOnly(1995, 4, 12);
+        customer.AddressLine ??= "Narva mnt 7";
+        customer.City ??= "Tallinn";
+        customer.PostalCode ??= "10117";
+        ThrowIfFailed(await userManager.UpdateAsync(customer), "add demo customer details");
+        logger.LogInformation("Added personal details to the demo customer");
+    }
+
+    /// <summary>
+    /// One review from the demo customer for an item they returned. The other returned item is left
+    /// without a review, so writing one can be tried out.
+    /// </summary>
+    private async Task SeedDemoReviewsAsync(CancellationToken cancellationToken)
+    {
+        if (await db.Reviews.AnyAsync(cancellationToken))
+        {
+            return;
+        }
+
+        var customer = await FindSeedUserAsync(Roles.Customer);
+        if (customer is null)
+        {
+            return;
+        }
+
+        var returned = await db.Rentals.AsNoTracking()
+            .Where(r => r.CustomerId == customer.Id && r.Status == RentalStatus.Returned && r.Item.Name == "Rode Wireless PRO")
+            .Select(r => new { r.ItemId, r.ReturnedAt })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (returned is null)
+        {
+            return;
+        }
+
+        db.Reviews.Add(new Review
+        {
+            ItemId = returned.ItemId,
+            CustomerId = customer.Id,
+            Rating = 5,
+            Comment = "Clear sound and easy to pair. Both transmitters lasted a full day of filming.",
+            CreatedAt = (returned.ReturnedAt ?? timeProvider.GetUtcNow()).AddDays(1),
+        });
+        await db.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Seeded demo reviews");
     }
 
     private async Task<AppUser?> FindSeedUserAsync(string role) =>

@@ -38,3 +38,16 @@ export function authPath(
 export function returnPathFrom(search: string): string | undefined {
   return safeReturnPath(new URLSearchParams(search).get(REDIRECT_PARAM))
 }
+
+/** The page where a customer fills in their personal details. */
+export const DETAILS_PATH = '/dashboard/profile'
+
+/**
+ * The details page with the page to return to after saving, e.g. an item page with the chosen dates.
+ * Unsafe paths are left out.
+ */
+export function detailsPath(from: string | undefined): string {
+  const path = safeReturnPath(from)
+  if (!path || path === DETAILS_PATH) return DETAILS_PATH
+  return `${DETAILS_PATH}?${new URLSearchParams({ [REDIRECT_PARAM]: path })}`
+}

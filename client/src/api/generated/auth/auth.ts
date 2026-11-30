@@ -25,6 +25,7 @@ import type {
   LoginRequest,
   ProblemDetails,
   RegisterRequest,
+  UpdateUserDetailsRequest,
   UserDto,
   ValidationProblemDetails,
 } from '../model'
@@ -361,4 +362,98 @@ export function useGetApiAuthMe<
   }
 
   return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getPutApiAuthMeDetailsUrl = () => {
+  return `/api/auth/me/details`
+}
+
+/**
+ * The details are optional when signing up, but a customer needs them before booking.
+ * The user must be at least 18. Returns the updated user.
+ * @summary Saves the signed-in user's personal details (name, phone, date of birth, address).
+ */
+export const putApiAuthMeDetails = async (
+  updateUserDetailsRequest: UpdateUserDetailsRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<UserDto> => {
+  return apiFetch<UserDto>(getPutApiAuthMeDetailsUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateUserDetailsRequest),
+  })
+}
+
+export const getPutApiAuthMeDetailsMutationKey = () => ['putApiAuthMeDetails'] as const
+
+export const getPutApiAuthMeDetailsMutationOptions = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof putApiAuthMeDetails>>,
+    TError,
+    PutApiAuthMeDetailsMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof putApiAuthMeDetails>>,
+  TError,
+  PutApiAuthMeDetailsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPutApiAuthMeDetailsMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof putApiAuthMeDetails>>,
+    PutApiAuthMeDetailsMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return putApiAuthMeDetails(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PutApiAuthMeDetailsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof putApiAuthMeDetails>>
+>
+export type PutApiAuthMeDetailsMutationBody = BodyType<UpdateUserDetailsRequest>
+export type PutApiAuthMeDetailsMutationError = ErrorType<ValidationProblemDetails | ProblemDetails>
+export type PutApiAuthMeDetailsMutationVariables = { data: BodyType<UpdateUserDetailsRequest> }
+
+/**
+ * The details are optional when signing up, but a customer needs them before booking.
+ * The user must be at least 18. Returns the updated user.
+ * @summary Saves the signed-in user's personal details (name, phone, date of birth, address).
+ */
+export const usePutApiAuthMeDetails = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof putApiAuthMeDetails>>,
+      TError,
+      PutApiAuthMeDetailsMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof putApiAuthMeDetails>>,
+  TError,
+  PutApiAuthMeDetailsMutationVariables,
+  TContext
+> => {
+  return useMutation(getPutApiAuthMeDetailsMutationOptions(options), queryClient)
 }

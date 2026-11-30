@@ -1,4 +1,4 @@
-import { CalendarCheck, Loader2, LogIn } from 'lucide-react'
+import { CalendarCheck, Loader2, LogIn, UserPen } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RentalQuoteDto } from '@/api/generated/model'
@@ -45,26 +45,34 @@ export function BookButton({
         <Loader2 className="animate-spin" aria-hidden />
       ) : guest ? (
         <LogIn aria-hidden />
+      ) : access === 'needsDetails' ? (
+        <UserPen aria-hidden />
       ) : (
         <CalendarCheck aria-hidden />
       )}
       {guest
         ? t('item.booking.logInToBook')
-        : quote && !blocked
-          ? t('item.booking.bookFor', { price: formatPrice(quote.totalPrice) })
-          : t('item.booking.book')}
+        : access === 'needsDetails'
+          ? t('details.addToBook')
+          : quote && !blocked
+            ? t('item.booking.bookFor', { price: formatPrice(quote.totalPrice) })
+            : t('item.booking.book')}
     </Button>
   )
 }
 
-/** Why the button leads to the login page, or why it is off, under the button. */
+/** Why the button leads to the login or details page, or why it is off, under the button. */
 export function BookNote({ access }: { access: BookingAccess }) {
   const { t } = useTranslation()
 
-  if (access !== 'guest' && access !== 'staff') return null
+  if (access !== 'guest' && access !== 'staff' && access !== 'needsDetails') return null
   return (
     <p className="text-center text-xs text-muted-foreground">
-      {access === 'guest' ? t('item.booking.guestNote') : t('item.booking.staffNote')}
+      {access === 'guest'
+        ? t('item.booking.guestNote')
+        : access === 'needsDetails'
+          ? t('details.bookNote')
+          : t('item.booking.staffNote')}
     </p>
   )
 }

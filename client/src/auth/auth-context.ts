@@ -15,6 +15,8 @@ export interface AuthContextValue {
   hasRole: (...roles: Role[]) => boolean
   /** Stores the token and user from a login or register response. */
   signIn: (response: AuthResponse) => void
+  /** Replaces the signed-in user, e.g. after their details were saved. */
+  updateUser: (user: UserDto) => void
   /** Forgets the token and every cached response, then goes to the home page. */
   signOut: () => void
 }

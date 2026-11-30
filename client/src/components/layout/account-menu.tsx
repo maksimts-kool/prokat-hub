@@ -1,4 +1,4 @@
-import { ChevronDown, LayoutDashboard, LogOut } from 'lucide-react'
+import { ChevronDown, LayoutDashboard, LogOut, UserPen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useAuth } from '@/auth/auth-context'
@@ -57,6 +57,12 @@ export function AccountMenu() {
               <Link to="/dashboard">
                 <LayoutDashboard aria-hidden />
                 {t('account.dashboard')}
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild className="px-2 py-1.5">
+              <Link to="/dashboard/profile">
+                <UserPen aria-hidden />
+                {t('account.details')}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />

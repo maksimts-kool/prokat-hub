@@ -20,7 +20,8 @@ const fields = ['fullName', 'email', 'password'] as const
 
 /**
  * Create an account (`POST /api/auth/register`). The API signs the new Customer in straight away,
- * so this stores the token like a login and the `GuestOnly` route guard moves on.
+ * so this stores the token like a login and the `GuestOnly` route guard moves on to the welcome page, which offers to fill in
+ * personal details (optional until the first booking).
  */
 export function RegisterPage() {
   const { t } = useTranslation()

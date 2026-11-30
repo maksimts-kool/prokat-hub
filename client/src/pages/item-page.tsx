@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from 'lucide-react'
-import { useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { DateRange } from 'react-day-picker'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
@@ -35,6 +35,8 @@ import { BookButton, BookNote, MobileBookBar } from '@/components/booking/book-a
 import { DateRangeCalendar } from '@/components/booking/date-range-calendar'
 import { QuoteCard } from '@/components/booking/quote-card'
 import { useBookItem } from '@/components/booking/use-book-item'
+import { ItemReviews, RatingSummaryLink } from '@/components/reviews/item-reviews'
+import { REVIEWS_ANCHOR, useReviewsTabLabel } from '@/components/reviews/use-reviews-tab'
 import { categoryIcon } from '@/components/category-icon'
 import { FormAlert } from '@/components/form-alert'
 import { ItemCard, itemGridClass } from '@/components/item-card'
@@ -45,20 +47,18 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useFormat } from '@/i18n/format'
 import { bookingDatesError } from '@/lib/booking-schema'
-import { discountRows, discountTiers, rowIncludes } from '@/lib/discount-tiers'
+import { discountRows } from '@/lib/discount-tiers'
 import { cn } from '@/lib/utils'
 import { NotFoundPage } from '@/pages/not-found-page'
 import { dateRangeState, isoDate, MAX_DAYS, todayIso } from '@/pages/catalogue/catalogue-filters'
 import { useLiveStatus } from '@/realtime/live-status-context'
 
 const toIso = (date: Date) => format(date, 'yyyy-MM-dd')
-/** The best longer-rental discount. */
-const TOP_DISCOUNT = discountTiers[discountTiers.length - 1].percent
 
 /**
  * `/catalogue/:id`, laid out like a shop's product page: the photo on the left; on the right the
  * name, price, rental length and dates, the quote and Book; below, tabs for specifications,
- * discounts and rental terms, then more items from the same category.
+ * reviews and rental terms, then more items from the same category.
  */
 export function ItemPage() {
   const { id } = useParams()
@@ -179,7 +179,6 @@ function ItemDetails({ item }: { item: ItemDetailsDto }) {
   const previewDays =
     awaitingReturn && preview ? differenceInCalendarDays(preview.to, preview.from) + 1 : undefined
   const days = complete ? differenceInCalendarDays(range!.to!, range!.from!) + 1 : undefined
-  const chosenDays = days ?? previewDays
   const icon = categoryIcon(useCategorySlug(item.categoryId))
   // The longer-rental discount the chosen dates reach, for the price at the top.
   const discount = complete && !datesError ? (quote.data?.discountPercent ?? 0) : 0
@@ -227,6 +226,7 @@ function ItemDetails({ item }: { item: ItemDetailsDto }) {
               {item.name}
             </h1>
             <p className="text-lg text-muted-foreground">{item.brand}</p>
+            <RatingSummaryLink itemId={item.id} />
           </div>
 
           <div className="flex flex-col gap-1">
@@ -340,7 +340,9 @@ function ItemDetails({ item }: { item: ItemDetailsDto }) {
               </div>
               <BookNote access={booking.access} />
             </div>
-            {(booking.access === 'guest' || booking.access === 'staff') && (
+            {(booking.access === 'guest' ||
+              booking.access === 'staff' ||
+              booking.access === 'needsDetails') && (
               <div className="lg:hidden">
                 <BookNote access={booking.access} />
               </div>
@@ -349,7 +351,7 @@ function ItemDetails({ item }: { item: ItemDetailsDto }) {
         </div>
       </div>
 
-      <ItemTabs item={item} chosenDays={chosenDays} />
+      <ItemTabs item={item} />
 
       <RelatedItems item={item} icon={icon} />
 
@@ -478,12 +480,16 @@ function RentalLength({
   )
 }
 
-type TabId = 'specs' | 'discounts' | 'terms'
+type TabId = 'specs' | 'reviews' | 'terms'
 
-/** Specifications, discounts and rental terms as tabs under the product, like a shop's details. */
-function ItemTabs({ item, chosenDays }: { item: ItemDetailsDto; chosenDays?: number }) {
+/**
+ * Specifications, reviews and rental terms as tabs under the product, like a shop's details.
+ * A link to `#reviews` (the rating under the title) opens the Reviews tab and scrolls to it.
+ */
+function ItemTabs({ item }: { item: ItemDetailsDto }) {
   const { t } = useTranslation()
   const baseId = useId()
+  const reviewsTabLabel = useReviewsTabLabel(item.id)
   const tabs: { id: TabId; label: string }[] = [
     ...(item.specifications.length > 0
       ? [
@@ -493,10 +499,23 @@ function ItemTabs({ item, chosenDays }: { item: ItemDetailsDto; chosenDays?: num
           },
         ]
       : []),
-    { id: 'discounts', label: t('item.tabs.discounts') },
+    { id: 'reviews', label: reviewsTabLabel },
     { id: 'terms', label: t('item.tabs.terms') },
   ]
-  const [active, setActive] = useState<TabId>(tabs[0].id)
+  const [active, setActive] = useState<TabId>(() =>
+    window.location.hash === `#${REVIEWS_ANCHOR}` ? 'reviews' : tabs[0].id,
+  )
+
+  // The rating link under the title points at #reviews: open that tab and bring it into view.
+  useEffect(() => {
+    const onHash = () => {
+      if (window.location.hash !== `#${REVIEWS_ANCHOR}`) return
+      setActive('reviews')
+      document.getElementById(REVIEWS_ANCHOR)?.scrollIntoView({ behavior: 'smooth' })
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
 
   // Arrow keys move between tabs, as the WAI-ARIA tabs pattern expects.
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -510,7 +529,7 @@ function ItemTabs({ item, chosenDays }: { item: ItemDetailsDto; chosenDays?: num
   }
 
   return (
-    <section className="mt-14 sm:mt-20">
+    <section id={REVIEWS_ANCHOR} className="mt-14 scroll-mt-28 sm:mt-20">
       <div
         role="tablist"
         aria-label={t('item.tabs.label')}
@@ -547,9 +566,7 @@ function ItemTabs({ item, chosenDays }: { item: ItemDetailsDto; chosenDays?: num
         className="pt-6 outline-none sm:pt-8"
       >
         {active === 'specs' && <ItemSpecifications specifications={item.specifications} />}
-        {active === 'discounts' && (
-          <DiscountBars dailyPrice={item.dailyPrice} chosenDays={chosenDays} />
-        )}
+        {active === 'reviews' && <ItemReviews itemId={item.id} />}
         {active === 'terms' && <RentalTerms item={item} />}
       </div>
     </section>
@@ -652,91 +669,6 @@ function useCategorySlug(categoryId: number) {
 /** The price per day after a discount of `percent`. */
 function perDay(dailyPrice: number, percent: number) {
   return Math.round(dailyPrice * (100 - percent)) / 100
-}
-
-/**
- * The Discounts tab: the longer-rental discounts as bars, like a ratings breakdown: the best discount large on the
- * left, one bar per rental length on the right with its price per day. The row the chosen dates
- * fall in is marked.
- */
-function DiscountBars({ dailyPrice, chosenDays }: { dailyPrice: number; chosenDays?: number }) {
-  const { t } = useTranslation()
-  const { formatPrice } = useFormat()
-  const rows = [...discountRows].reverse()
-
-  return (
-    <div>
-      <p className="text-sm text-muted-foreground">{t('item.discounts.text')}</p>
-      <div className="mt-6 grid items-center gap-6 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-8">
-        <div className="flex flex-col items-center text-center sm:border-r sm:pr-8">
-          <p className="text-5xl leading-none font-bold tracking-[-0.03em] tabular-nums">
-            −{TOP_DISCOUNT}%
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t('item.discounts.best', { count: discountRows[discountRows.length - 1].minDays })}
-          </p>
-        </div>
-
-        <table className="w-full text-sm">
-          <caption className="sr-only">{t('item.tabs.discounts')}</caption>
-          <thead className="sr-only">
-            <tr>
-              <th scope="col">{t('item.discounts.length')}</th>
-              <th scope="col">{t('item.discounts.discount')}</th>
-              <th scope="col">{t('item.discounts.perDay')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const chosen = chosenDays !== undefined && rowIncludes(row, chosenDays)
-              return (
-                <tr key={row.minDays} className={cn(chosen && 'font-semibold')}>
-                  <th
-                    scope="row"
-                    className="w-24 py-1.5 pr-3 text-left font-medium whitespace-nowrap"
-                  >
-                    {row.maxDays === undefined
-                      ? t('item.discounts.atLeast', { count: row.minDays })
-                      : t('item.discounts.between', { from: row.minDays, count: row.maxDays })}
-                  </th>
-                  <td className="py-1.5">
-                    <span className="flex items-center gap-2">
-                      <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-                        <span
-                          className={cn(
-                            'block h-full rounded-full',
-                            row.percent === 0
-                              ? 'bg-muted-foreground/40'
-                              : chosen
-                                ? 'bg-primary'
-                                : 'bg-success',
-                          )}
-                          style={{ width: `${Math.max(row.percent / TOP_DISCOUNT, 0.06) * 100}%` }}
-                        />
-                      </span>
-                      <span className="w-10 text-right text-xs text-muted-foreground tabular-nums">
-                        {row.percent > 0 ? `−${row.percent}%` : '0%'}
-                      </span>
-                    </span>
-                  </td>
-                  <td className="w-24 py-1.5 pl-3 text-right whitespace-nowrap tabular-nums">
-                    {formatPrice(perDay(dailyPrice, row.percent))}
-                    {chosen && <span className="sr-only"> ({t('item.discounts.yourDates')})</span>}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-      {chosenDays !== undefined && (
-        <p className="mt-4 flex items-center gap-2 border-t pt-4 text-sm text-muted-foreground">
-          <span aria-hidden className="size-2 rounded-full bg-primary" />
-          {t('item.discounts.chosen', { count: chosenDays })}
-        </p>
-      )}
-    </div>
-  )
 }
 
 function ItemSkeleton() {

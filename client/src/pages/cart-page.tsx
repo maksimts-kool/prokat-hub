@@ -12,6 +12,7 @@ import {
   Trash2,
   TriangleAlert,
   type LucideIcon,
+  UserPen,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -34,9 +35,9 @@ import {
 import { isApiError } from '@/api/http-client'
 import { errorsShownInline } from '@/api/query-client'
 import catalogueBackground from '@/assets/catalogue-bg.webp'
-import { authPath } from '@/auth/return-path'
+import { authPath, detailsPath } from '@/auth/return-path'
 import { useCart, type CartLine } from '@/cart/cart-context'
-import { useBookingAccess } from '@/components/booking/use-book-item'
+import { isMissingDetailsError, useBookingAccess } from '@/components/booking/use-book-item'
 import { categoryIcon } from '@/components/category-icon'
 import { FormAlert } from '@/components/form-alert'
 import { PageHeader } from '@/components/page-header'
@@ -305,6 +306,11 @@ function Summary({ states, ready, total, deposits, onFailed }: SummaryProps) {
       void navigate(authPath('/cart'))
       return
     }
+    if (access === 'needsDetails') {
+      toast.info(t('details.neededToBook'))
+      void navigate(detailsPath('/cart'))
+      return
+    }
     if (access !== 'customer' || pending || ready.length === 0) return
 
     setPending(true)
@@ -317,6 +323,13 @@ function Summary({ states, ready, total, deposits, onFailed }: SummaryProps) {
         cart.remove(line.itemId)
         booked++
       } catch (error) {
+        if (isMissingDetailsError(error)) {
+          // Details were removed in another tab: none of the lines can be booked yet.
+          setPending(false)
+          toast.info(t('details.neededToBook'))
+          void navigate(detailsPath('/cart'))
+          return
+        }
         failed[line.itemId] =
           isApiError(error) && error.status === 409 ? t('cart.taken') : apiErrorMessage(error)
       }
@@ -395,19 +408,25 @@ function Summary({ states, ready, total, deposits, onFailed }: SummaryProps) {
           <Loader2 className="animate-spin" aria-hidden />
         ) : access === 'guest' ? (
           <LogIn aria-hidden />
+        ) : access === 'needsDetails' ? (
+          <UserPen aria-hidden />
         ) : (
           <CalendarCheck aria-hidden />
         )}
         {access === 'guest'
           ? t('item.booking.logInToBook')
-          : t('cart.summary.book', { count: ready.length, price: formatPrice(total) })}
+          : access === 'needsDetails'
+            ? t('details.addToBook')
+            : t('cart.summary.book', { count: ready.length, price: formatPrice(total) })}
       </Button>
       <p className="text-center text-xs text-muted-foreground">
         {access === 'guest'
           ? t('cart.summary.guestNote')
           : access === 'staff'
             ? t('item.booking.staffNote')
-            : t('cart.summary.note')}
+            : access === 'needsDetails'
+              ? t('details.bookNote')
+              : t('cart.summary.note')}
       </p>
     </aside>
   )
