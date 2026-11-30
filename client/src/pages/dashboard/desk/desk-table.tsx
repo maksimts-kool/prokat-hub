@@ -2,6 +2,7 @@ import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-tab
 import { Clock, PackageCheck, Undo2 } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import type { StaffRentalDto } from '@/api/generated/model'
 import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
@@ -134,7 +135,12 @@ export function DeskTable({
           header: () => t('desk.columns.customer'),
           cell: ({ row }) => (
             <>
-              <span className="block font-medium">{row.original.customerFullName}</span>
+              <Link
+                to={`/dashboard/users/${row.original.customerId}`}
+                className="block rounded-sm font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-accent-foreground"
+              >
+                {row.original.customerFullName}
+              </Link>
               {row.original.customerEmail && (
                 <span className="hidden max-w-48 truncate text-xs text-muted-foreground xl:block">
                   {row.original.customerEmail}
@@ -238,7 +244,13 @@ export function DeskTable({
                 <div className="min-w-0">
                   <p className="font-semibold">{rental.itemName}</p>
                   <p className="text-xs text-muted-foreground">
-                    #{rental.id} · {rental.customerFullName}
+                    #{rental.id} ·{' '}
+                    <Link
+                      to={`/dashboard/users/${rental.customerId}`}
+                      className="text-primary hover:underline dark:text-accent-foreground"
+                    >
+                      {rental.customerFullName}
+                    </Link>
                   </p>
                 </div>
                 <StatusBadge status={rental.status} />

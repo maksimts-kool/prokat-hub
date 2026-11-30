@@ -437,6 +437,41 @@ export const en = {
     details: 'My details',
     logOut: 'Log out',
   },
+  users: {
+    search: 'Search users',
+    searchPlaceholder: 'Name, email or phone',
+    roles: {
+      label: 'Filter by role',
+      all: 'All',
+      Customer: 'Customers',
+      Staff: 'Staff',
+      Admin: 'Admins',
+    },
+    empty: 'No users found',
+    emptySearch: 'Try another name, email or phone number.',
+    summary: '{{from}}–{{to}} of {{count}} users',
+    rentals_one: '{{count}} rental',
+    rentals_other: '{{count}} rentals',
+    active_one: '{{count}} active',
+    active_other: '{{count}} active',
+    noDetails: 'No personal details',
+    noDetailsText:
+      'This customer has not filled in their personal details yet, so they cannot book.',
+    joined: 'Joined {{date}}',
+    back: 'All users',
+    notFound: 'This user does not exist.',
+    address: 'Address',
+    memberSince: 'Member since',
+    birth: '{{date}} ({{age}} years)',
+    notGiven: 'Not given',
+    rentalsTitle: 'Rentals',
+    noRentals: 'No rentals yet',
+    stats: {
+      total: 'Rentals',
+      active: 'Active',
+      spent: 'Spent',
+    },
+  },
   details: {
     title: 'Personal details',
     privacy:
@@ -541,6 +576,7 @@ export const en = {
       desk: 'Rental desk',
       catalogue: 'Catalogue',
       reports: 'Reports',
+      users: 'Users',
       profile: 'My details',
     },
     descriptions: {
@@ -549,6 +585,7 @@ export const en = {
       desk: 'Issue and receive items, and handle overdue rentals.',
       catalogue: 'Add, edit and retire items, and manage their categories.',
       reports: 'See which items are rented most.',
+      users: 'Look up customers and staff: contact details, address and rentals.',
       profile: 'Your name, phone and address. We need them before you book.',
     },
     customer: {

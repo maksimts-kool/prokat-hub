@@ -21,6 +21,8 @@ import { LoginPage } from '@/pages/login-page'
 import { NotFoundPage } from '@/pages/not-found-page'
 import { RegisterPage } from '@/pages/register-page'
 import { ProfilePage } from '@/pages/dashboard/profile-page'
+import { UserPage } from '@/pages/dashboard/users/user-page'
+import { UsersPage } from '@/pages/dashboard/users/users-page'
 import { WelcomePage } from '@/pages/welcome-page'
 import { LiveAvailabilityProvider } from '@/realtime/live-availability-provider'
 
@@ -90,6 +92,14 @@ export const router = createBrowserRouter(
                       element: <RequireAuth roles={pageRoles.reports} />,
                       handle: { section: 'reports' } satisfies DashboardHandle,
                       children: [{ path: 'reports', element: <ReportsPage /> }],
+                    },
+                    {
+                      element: <RequireAuth roles={pageRoles.users} />,
+                      handle: { section: 'users' } satisfies DashboardHandle,
+                      children: [
+                        { path: 'users', element: <UsersPage /> },
+                        { path: 'users/:id', element: <UserPage /> },
+                      ],
                     },
                     {
                       path: 'profile',

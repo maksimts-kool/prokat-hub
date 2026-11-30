@@ -26,6 +26,8 @@ export const pageRoles = {
   catalogue: [Role.Admin],
   /** Reports: `Admin`. */
   reports: [Role.Admin],
+  /** Looking up accounts and their contact details: `StaffDesk`. */
+  users: [Role.Staff, Role.Admin],
 } as const satisfies Record<string, readonly Role[]>
 
 /** True when `roles` contains at least one of `allowed`. */
