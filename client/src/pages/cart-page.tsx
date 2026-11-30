@@ -33,12 +33,12 @@ import {
 } from '@/api/generated/rentals/rentals'
 import { isApiError } from '@/api/http-client'
 import { errorsShownInline } from '@/api/query-client'
+import catalogueBackground from '@/assets/catalogue-bg.webp'
 import { authPath } from '@/auth/return-path'
 import { useCart, type CartLine } from '@/cart/cart-context'
 import { useBookingAccess } from '@/components/booking/use-book-item'
 import { categoryIcon } from '@/components/category-icon'
 import { FormAlert } from '@/components/form-alert'
-import { CatalogueIllustration } from '@/components/illustrations/catalogue-illustration'
 import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -123,7 +123,7 @@ export function CartPage() {
       <PageHeader
         title={t('cart.title')}
         description={t('cart.description')}
-        illustration={<CatalogueIllustration className="w-full" />}
+        background={catalogueBackground}
       />
 
       {cart.lines.length === 0 ? (

@@ -1,5 +1,6 @@
 import { LogIn } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '@/auth/auth-context'
 import { authPath } from '@/auth/return-path'
@@ -16,10 +17,19 @@ export function SiteHeader() {
   const { t } = useTranslation()
   const { status } = useAuth()
   const location = useLocation()
+  const scrolled = useScrolled()
+  // On the home page the hero's picture runs up behind the header, so it stays see-through
+  // until the page scrolls.
+  const overHero = location.pathname === '/' && !scrolled
 
   return (
     // The same dark band as the hero below it, so the top of every page reads as one block.
-    <header className="on-band sticky top-0 z-40 bg-band">
+    <header
+      className={cn(
+        'on-band sticky top-0 z-40 transition-colors duration-200',
+        overHero ? 'bg-transparent' : 'bg-band',
+      )}
+    >
       <div className="mx-auto flex h-20 w-full max-w-7xl items-center gap-3 px-4 sm:gap-4 sm:px-6">
         <MobileNav />
 
@@ -54,4 +64,18 @@ export function SiteHeader() {
       </div>
     </header>
   )
+}
+
+/** True once the page has scrolled away from the very top. */
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(() => window.scrollY > 0)
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 0)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+
+  return scrolled
 }

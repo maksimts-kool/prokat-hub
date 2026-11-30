@@ -12,17 +12,13 @@ export const et: Translations = {
     skipToContent: 'Liigu põhisisu juurde',
     mainNav: 'Peamenüü',
     mobileNav: 'Mobiilimenüü',
-    footerNav: 'Jaluse lingid',
     breadcrumb: 'Navigeerimisrada',
     openMenu: 'Ava menüü',
     closeMenu: 'Sulge',
     logIn: 'Logi sisse',
     loading: 'Laadimine…',
     tagline:
-      'Laenuta kaameraid, droone, sülearvuteid ja muud — päevade kaupa ning pikemaks ajaks soodsamalt.',
-    usefulLinks: 'Kasulikud lingid',
-    footerCategories: 'Kategooriad',
-    footerAccount: 'Konto',
+      'Laenuta kaameraid, droone, sülearvuteid ja muud.',
     copyright: '© {{year}} Prokat Hub · Maksim Tsikvasvili',
   },
   language: {
@@ -34,7 +30,6 @@ export const et: Translations = {
     lead: 'Kaamerad, droonid, sülearvutid ja muu – päevaks, nädalaks või kauemaks.',
     browse: 'Sirvi kataloogi',
     howItWorks: 'Kuidas see käib',
-    heroTag: '7+ päeva',
     search: {
       label: 'Leia vabad tooted',
       what: 'Mida sul vaja on?',
@@ -137,8 +132,8 @@ export const et: Translations = {
     },
   },
   catalogue: {
-    title: 'Kataloog',
-    description: 'Kaamerad, droonid, sülearvutid ja muu. Vali kuupäevad, et näha, mis on vaba.',
+    title: 'Meie kataloog',
+    description: 'Vali kuupäevad ja vaata, mida saad kohe rentida.',
     filters: 'Filtrid',
     search: 'Otsing',
     searchPlaceholder: 'Kaamera, droon, kaubamärk…',
@@ -349,7 +344,7 @@ export const et: Translations = {
   cart: {
     title: 'Sinu ostukorv',
     description:
-      'Kogu kokku kõik ühe võtte või reisi jaoks, vaata oma kuupäevade hindu ja broneeri kõik korraga.',
+      'Vaadake, mida te varsti ostma hakkate',
     lines_one: '{{count}} ese',
     lines_other: '{{count}} eset',
     clear: 'Tühjenda ostukorv',
@@ -405,7 +400,7 @@ export const et: Translations = {
   },
   login: {
     title: 'Logi sisse',
-    description: 'Tere tulemast tagasi. Logi sisse, et broneerida ja näha oma laenutusi.',
+    description: 'Tore on teid jälle näha.',
     formTitle: 'Tere tulemast tagasi',
     formText: 'Logi sisse oma e-posti ja parooliga.',
     submit: 'Logi sisse',

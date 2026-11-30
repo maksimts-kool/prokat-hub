@@ -13,17 +13,13 @@ export const en = {
     skipToContent: 'Skip to main content',
     mainNav: 'Main',
     mobileNav: 'Mobile',
-    footerNav: 'Footer',
     breadcrumb: 'Breadcrumb',
     openMenu: 'Open menu',
     closeMenu: 'Close',
     logIn: 'Log in',
     loading: 'Loading…',
     tagline:
-      'Rent cameras, drones, laptops and more — by the day, with discounts for longer rentals.',
-    usefulLinks: 'Useful links',
-    footerCategories: 'Categories',
-    footerAccount: 'Account',
+      'Rent cameras, drones, laptops and more.',
     copyright: '© {{year}} Prokat Hub · Maksim Tsikvasvili',
   },
   language: {
@@ -35,7 +31,6 @@ export const en = {
     lead: 'Cameras, drones, laptops and more, for a day, a week or longer.',
     browse: 'Browse the catalogue',
     howItWorks: 'How it works',
-    heroTag: 'for 7+ days',
     search: {
       label: 'Find available items',
       what: 'What do you need?',
@@ -138,8 +133,8 @@ export const en = {
     },
   },
   catalogue: {
-    title: 'Catalogue',
-    description: 'Cameras, drones, laptops and more. Pick your dates to see what is free.',
+    title: 'Our catalogue',
+    description: 'Pick your dates and see what you can rent right now.',
     filters: 'Filters',
     search: 'Search',
     searchPlaceholder: 'Camera, drone, brand…',
@@ -350,7 +345,7 @@ export const en = {
   cart: {
     title: 'Your cart',
     description:
-      'Gather everything for one shoot or trip, check the prices for your dates and book it all at once.',
+      'Take a look at what you will be buying soon',
     lines_one: '{{count}} item',
     lines_other: '{{count}} items',
     clear: 'Empty cart',
@@ -407,7 +402,7 @@ export const en = {
   },
   login: {
     title: 'Log in',
-    description: 'Welcome back. Log in to book items and see your rentals.',
+    description: 'Good to see you again',
     formTitle: 'Welcome back',
     formText: 'Log in with your email and password.',
     submit: 'Log in',

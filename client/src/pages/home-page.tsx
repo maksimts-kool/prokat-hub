@@ -16,10 +16,11 @@ import { useGetApiCategories } from '@/api/generated/categories/categories'
 import { useGetApiItems } from '@/api/generated/items/items'
 import type { CategoryDto, ItemSummaryDto } from '@/api/generated/model'
 import { useGetApiRentalsMy } from '@/api/generated/rentals/rentals'
+import heroArt from '@/assets/hero-art.webp'
+import heroBackground from '@/assets/hero-bg.webp'
 import { useAuth } from '@/auth/auth-context'
 import { Role } from '@/auth/roles'
 import { categoryIcon } from '@/components/category-icon'
-import { HeroIllustration } from '@/components/illustrations/hero-illustration'
 import {
   StepScene,
   WhyScene,
@@ -168,14 +169,13 @@ function Hero() {
   const { t } = useTranslation()
 
   return (
+    // Pulled up under the site header (h-20), which is see-through here, so the background's
+    // waves run behind the logo and nav like one poster.
     <section
       aria-labelledby="home-title"
-      className="full-bleed relative overflow-hidden bg-band text-band-foreground"
+      style={{ backgroundImage: `url(${heroBackground})` }}
+      className="full-bleed relative -mt-20 overflow-hidden bg-band bg-cover bg-left pt-20 text-band-foreground lg:bg-center"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 -right-32 size-[34rem] rounded-full bg-band-raised blur-3xl lg:size-[44rem]"
-      />
       <div className="relative container-page flex flex-col gap-8 py-10 sm:py-14 lg:gap-10 lg:py-16">
         <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_260px] lg:grid-cols-[minmax(0,1fr)_440px] xl:grid-cols-[minmax(0,1fr)_520px]">
           <div className="relative z-10 flex flex-col items-start gap-5">
@@ -205,9 +205,13 @@ function Hero() {
             </div>
           </div>
           {/* From tablet width up, so the band never has an empty right half; full size from lg. */}
-          <div className="relative hidden md:block">
-            <HeroIllustration className="h-auto w-full overflow-visible" />
-          </div>
+          <img
+            src={heroArt}
+            alt=""
+            width={779}
+            height={461}
+            className="hidden h-auto w-full md:block 2xl:w-[125%] 2xl:max-w-none"
+          />
         </div>
 
         <BookingSearch />

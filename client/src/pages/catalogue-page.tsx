@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { apiErrorMessage } from '@/api/error-message'
 import { useGetApiCategories } from '@/api/generated/categories/categories'
 import { useGetApiItems } from '@/api/generated/items/items'
+import catalogueBackground from '@/assets/catalogue-bg.webp'
 import { categoryIcon } from '@/components/category-icon'
 import { FormAlert } from '@/components/form-alert'
-import { CatalogueIllustration } from '@/components/illustrations/catalogue-illustration'
 import { ItemCard, ItemCardSkeleton, itemGridClass } from '@/components/item-card'
 import { PageHeader } from '@/components/page-header'
 import { Pagination } from '@/components/pagination'
@@ -73,8 +73,9 @@ export function CataloguePage() {
     <>
       <PageHeader
         title={t('catalogue.title')}
+        crumb={t('nav.catalogue')}
         description={t('catalogue.description')}
-        illustration={<CatalogueIllustration className="block h-auto w-full overflow-visible" />}
+        background={catalogueBackground}
       />
 
       <div className="grid items-start gap-8 lg:grid-cols-[272px_minmax(0,1fr)]">
