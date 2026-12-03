@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using Microsoft.IdentityModel.JsonWebTokens;
-using ProkatHub.Api.Auth;
 using Serilog.AspNetCore;
 using Serilog.Events;
 
@@ -45,9 +44,11 @@ public static partial class RequestLogging
     }
 
     /// <summary>Replaces the value of the <c>access_token</c> query parameter with <c>***</c>.</summary>
-    public static string RedactAccessToken(string requestPath) =>
-        AccessTokenPattern().Replace(requestPath, "$1***");
+    /// <remarks>The key is also matched with its underscore percent-encoded (<c>access%5Ftoken</c>), which ASP.NET Core reads the same way.</remarks>
+    public static string RedactAccessToken(string? requestPath) =>
+        string.IsNullOrEmpty(requestPath) ? string.Empty : AccessTokenPattern().Replace(requestPath, "$1***");
 
-    [GeneratedRegex($@"([?&]{AuthConstants.AccessTokenQueryParameter}=)[^&#]*", RegexOptions.IgnoreCase)]
+    // Auth.AuthConstants.AccessTokenQueryParameter, written out so the encoded underscore can be matched too.
+    [GeneratedRegex(@"([?&]access(?:_|%5F)token=)[^&#]*", RegexOptions.IgnoreCase)]
     private static partial Regex AccessTokenPattern();
 }

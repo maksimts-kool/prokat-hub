@@ -106,7 +106,8 @@ public sealed class ItemService(
     {
         // ItemRequestValidator guarantees these values before the service is called.
         var categoryId = request.CategoryId!.Value;
-        if (item.CategoryId != categoryId)
+        // A new item has no category yet, so its default id of 0 must not count as already set.
+        if (item.Category is null || item.CategoryId != categoryId)
         {
             item.Category = await categories.GetByIdAsync(categoryId, cancellationToken)
                 ?? throw new RequestValidationException(new Dictionary<string, string[]>

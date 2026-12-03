@@ -32,7 +32,7 @@ public sealed class ProkatHubApiClient(
         using var response = await SendAuthorizedAsync(
             () => new HttpRequestMessage(HttpMethod.Get, "api/rentals/overdue"), cancellationToken);
         await EnsureSuccessAsync(response, "GET /api/rentals/overdue", cancellationToken);
-        return await response.Content.ReadFromJsonAsync<List<OverdueRental>>(cancellationToken) ?? [];
+        return await ReadJsonAsync<List<OverdueRental>>(response, "GET /api/rentals/overdue", cancellationToken) ?? [];
     }
 
     public async Task<MarkLateResult> MarkLateAsync(int rentalId, CancellationToken cancellationToken)
@@ -40,7 +40,7 @@ public sealed class ProkatHubApiClient(
         using var response = await SendAuthorizedAsync(
             () => new HttpRequestMessage(HttpMethod.Post, $"api/rentals/{rentalId}/mark-late"), cancellationToken);
         await EnsureSuccessAsync(response, $"POST /api/rentals/{rentalId}/mark-late", cancellationToken);
-        return await response.Content.ReadFromJsonAsync<MarkLateResult>(cancellationToken)
+        return await ReadJsonAsync<MarkLateResult>(response, $"POST /api/rentals/{rentalId}/mark-late", cancellationToken)
             ?? throw new ProkatHubApiException(response.StatusCode, $"mark-late for rental {rentalId} returned no body");
     }
 
@@ -83,11 +83,30 @@ public sealed class ProkatHubApiClient(
             "api/auth/login", new LoginRequest(account.Email, account.Password), cancellationToken);
         await EnsureSuccessAsync(response, "POST /api/auth/login", cancellationToken);
 
-        var login = await response.Content.ReadFromJsonAsync<LoginResponse>(cancellationToken)
+        var login = await ReadJsonAsync<LoginResponse>(response, "POST /api/auth/login", cancellationToken)
             ?? throw new ProkatHubApiException(response.StatusCode, "Login returned no body");
+        if (string.IsNullOrWhiteSpace(login.AccessToken))
+        {
+            // Nothing to sign the next calls with, so it counts as a failed login.
+            throw new ProkatHubApiException(HttpStatusCode.Unauthorized, "POST /api/auth/login returned no access token");
+        }
+
         tokens.Store(login);
         logger.LogInformation("Logged in as {Email}; token valid until {ExpiresAt:u}", account.Email, login.ExpiresAt);
         return login.AccessToken;
+    }
+
+    /// <summary>Reads a success body; one that is not the expected JSON becomes a <see cref="ProkatHubApiException"/>.</summary>
+    private static async Task<T?> ReadJsonAsync<T>(HttpResponseMessage response, string call, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await response.Content.ReadFromJsonAsync<T>(cancellationToken);
+        }
+        catch (Exception ex) when (ex is JsonException or NotSupportedException)
+        {
+            throw new ProkatHubApiException(response.StatusCode, $"{call} returned a body that could not be read: {ex.Message}");
+        }
     }
 
     /// <summary>Throws <see cref="ProkatHubApiException"/> with the ProblemDetails title and detail for an error status.</summary>

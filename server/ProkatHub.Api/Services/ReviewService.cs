@@ -2,6 +2,7 @@ using ProkatHub.Api.Domain;
 using ProkatHub.Api.Dtos;
 using ProkatHub.Api.Infrastructure;
 using ProkatHub.Api.Repositories;
+using ProkatHub.Api.Validation;
 
 namespace ProkatHub.Api.Services;
 
@@ -22,7 +23,11 @@ public sealed class ReviewService(
         var counts = new int[5];
         foreach (var review in itemReviews)
         {
-            counts[review.Rating - 1]++;
+            // The database allows only 1–5; anything else is not counted rather than crashing the page.
+            if (review.Rating is >= 1 and <= 5)
+            {
+                counts[review.Rating - 1]++;
+            }
         }
 
         double? average = itemReviews.Count == 0 ? null : Math.Round(itemReviews.Average(r => r.Rating), 1);
@@ -37,6 +42,23 @@ public sealed class ReviewService(
     public async Task<ReviewDto> SaveAsync(
         int itemId, Guid customerId, SaveReviewRequest request, CancellationToken cancellationToken = default)
     {
+        // SaveReviewRequestValidator checks these for API requests; this keeps other callers from saving bad ones.
+        if (request.Rating is not (>= 1 and <= 5))
+        {
+            throw new RequestValidationException(new Dictionary<string, string[]>
+            {
+                [nameof(SaveReviewRequest.Rating)] = ["Rating must be from 1 to 5."],
+            });
+        }
+
+        if (request.Comment?.Length > SaveReviewRequestValidator.CommentMaxLength)
+        {
+            throw new RequestValidationException(new Dictionary<string, string[]>
+            {
+                [nameof(SaveReviewRequest.Comment)] = [$"The comment must be at most {SaveReviewRequestValidator.CommentMaxLength} characters."],
+            });
+        }
+
         _ = await items.GetByIdAsync(itemId, cancellationToken) ?? throw ItemNotFound(itemId);
 
         if (!await reviews.HasReturnedRentalAsync(itemId, customerId, cancellationToken))
@@ -45,8 +67,7 @@ public sealed class ReviewService(
         }
 
         var now = timeProvider.GetUtcNow();
-        // SaveReviewRequestValidator guarantees the rating.
-        var rating = request.Rating!.Value;
+        var rating = request.Rating.Value;
         var comment = request.Comment?.Trim() ?? string.Empty;
 
         var review = await reviews.GetByItemAndCustomerAsync(itemId, customerId, cancellationToken);
@@ -94,9 +115,9 @@ public sealed class ReviewService(
     }
 
     /// <summary>"Mari Tamm" → "Mari T.", so reviews don't show full names.</summary>
-    public static string ShortName(string fullName)
+    public static string ShortName(string? fullName)
     {
-        var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var parts = (fullName ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return parts.Length switch
         {
             0 => "Customer",

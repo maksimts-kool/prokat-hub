@@ -38,16 +38,18 @@ const keys = {
   page: 'page',
 } as const
 
+// Only plain digits count: `Number()` alone would also read "0x10" as 16, "1e3" as 1000 and " 5" as 5,
+// so a mistyped link would quietly filter by another value.
 function positiveInt(value: string | null): number | undefined {
+  if (!value || !/^\d+$/.test(value)) return undefined
   const number = Number(value)
-  return value && Number.isInteger(number) && number > 0 ? number : undefined
+  return Number.isSafeInteger(number) && number > 0 ? number : undefined
 }
 
 function price(value: string | null): number | undefined {
+  if (!value || !/^\d+(\.\d+)?$/.test(value)) return undefined
   const number = Number(value)
-  return value && Number.isFinite(number) && number >= 0 && number <= PRICE_LIMIT
-    ? number
-    : undefined
+  return number <= PRICE_LIMIT ? number : undefined
 }
 
 export function isoDate(value: string | null): string | undefined {
@@ -99,9 +101,12 @@ export type DateRangeState =
 
 /** Whether the chosen dates can be sent; the API answers 400 for every other case. */
 export function dateRangeState(
-  { from, to }: Pick<CatalogueFilters, 'from' | 'to'>,
+  dates: Pick<CatalogueFilters, 'from' | 'to'>,
   today = todayIso(),
 ): DateRangeState {
+  // A day that is not a real `yyyy-MM-dd` date counts as not chosen.
+  const from = isoDate(dates.from ?? null)
+  const to = isoDate(dates.to ?? null)
   if (!from && !to) return { kind: 'none' }
   if (!from || !to) return { kind: 'incomplete' }
   if (from > to) return { kind: 'reversed' }

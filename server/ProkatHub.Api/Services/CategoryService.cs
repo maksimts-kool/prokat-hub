@@ -59,8 +59,13 @@ public sealed class CategoryService(ICategoryRepository categories, ILogger<Cate
     }
 
     /// <summary>Turns a name into a URL slug, e.g. "Gaming consoles" into "gaming-consoles".</summary>
-    public static string ToSlug(string name)
+    public static string ToSlug(string? name)
     {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return string.Empty;
+        }
+
         var slug = new StringBuilder(name.Length);
         foreach (var c in name.Trim().ToLowerInvariant())
         {

@@ -47,7 +47,7 @@ jobs:
           if-no-files-found: ignore
 
   client:
-    name: Client (lint + build)
+    name: Client (lint + build + test)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -79,9 +79,9 @@ jobs:
       - name: Build
         run: pnpm build
 
-      # Runs Vitest as soon as client/package.json gets a "test" script; skipped until then.
+      # Vitest unit tests: each check has a negative twin that feeds wrong data and expects it rejected.
       - name: Test
-        run: pnpm run --if-present test
+        run: pnpm test
 
   docker:
     name: Docker images

@@ -96,7 +96,7 @@ public static class DemoCatalogue
         $"https://placehold.co/640x480/png?text={Uri.EscapeDataString(itemName)}";
 
     /// <summary>Whether the name belongs to an item of the demo catalogue.</summary>
-    public static bool IsDemoItem(string itemName) => Specifications.ContainsKey(itemName);
+    public static bool IsDemoItem(string? itemName) => itemName is not null && Specifications.ContainsKey(itemName);
 
     private static readonly (string Label, string Background)[] ImageViews =
     [
@@ -107,8 +107,8 @@ public static class DemoCatalogue
     ];
 
     /// <summary>The demo item's specifications, or none for an item that is not in the demo catalogue.</summary>
-    public static List<ItemSpecification> SpecificationsFor(string itemName) =>
-        Specifications.TryGetValue(itemName, out var specs)
+    public static List<ItemSpecification> SpecificationsFor(string? itemName) =>
+        itemName is not null && Specifications.TryGetValue(itemName, out var specs)
             ? specs.Select(s => new ItemSpecification { Key = s.Key, Value = s.Value }).ToList()
             : [];
 

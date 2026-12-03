@@ -102,7 +102,7 @@ The whole system is one responsive React website and an ASP.NET Core Web API, wi
 | **API** | .NET 10, ASP.NET Core Web API (controllers), EF Core with Pomelo (MariaDB), ASP.NET Core Identity + JWT, FluentValidation, Mapperly, SignalR, Serilog, Swagger UI |
 | **Worker** | .NET 10 Worker Service, typed `HttpClient` with Polly resilience (retries, timeouts, circuit breaker) |
 | **Database** | MariaDB 11.4 |
-| **Tests** | xUnit, NSubstitute |
+| **Tests** | xUnit, NSubstitute, WebApplicationFactory, Vitest |
 | **Tooling** | Docker Compose, GitHub Actions, oxlint, Prettier, pnpm |
 
 ## <img src="docs/icons/network.svg" height="28" alt="">Architecture
@@ -251,10 +251,18 @@ Errors come back as [`ProblemDetails`](https://www.rfc-editor.org/rfc/rfc9457) w
 
 ## <img src="docs/icons/flask-conical.svg" height="28" alt="">Tests
 
-Run the 238 xUnit tests for the API and the worker in Docker:
+Every test has a negative twin. The positive test sends good data and expects it to work. The negative test sends wrong data, or data in the wrong format, and passes only when the app rejects it (a 400 with a clear message, not a crash).
+
+Run the 622 xUnit tests for the API and the worker in Docker. They include HTTP tests against the real API that need no database:
 
 ```bash
 docker compose run --rm tests
+```
+
+Run the 333 Vitest tests for the web client (form rules, URL filters, API errors):
+
+```bash
+docker compose exec web pnpm test
 ```
 
 Check the web client with lint, formatting and a type-checked build (the stack must be running with the dev images):
@@ -348,7 +356,7 @@ pnpm install
 pnpm dev
 ```
 
-Run the tests with `dotnet test server/ProkatHub.slnx`. To run the worker against a running API:
+Run the tests with `dotnet test server/ProkatHub.slnx` and, in `client`, `pnpm test`. To run the worker against a running API:
 
 ```bash
 cd server/ProkatHub.Worker
@@ -410,7 +418,7 @@ deploy/zone/db-query.sh "SELECT Email FROM AspNetUsers"   # SQL against the live
 | Job | What it checks |
 | --- | --- |
 | Server | `dotnet build` and `dotnet test` for `server/ProkatHub.slnx` (Release) |
-| Client | `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm format:check`, `pnpm build` |
+| Client | `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm test` |
 | Docker images | `docker compose build` for the dev images, plus the production API and web images |
 
 </details>

@@ -1,4 +1,4 @@
-import { format as formatWithPattern } from 'date-fns'
+import { format as formatWithPattern, isValid } from 'date-fns'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getLanguage, type Language } from './languages'
@@ -21,14 +21,17 @@ export function formatPrice(amount: number, languageCode?: string): string {
 
 /**
  * Formats a date with a date-fns pattern in the given language. The default `PP` is a
- * medium date: "14 Nov 2026" in English, "14. nov 2026" in Estonian.
+ * medium date: "14 Nov 2026" in English, "14. nov 2026" in Estonian. A value that is not a date
+ * gives an empty string instead of breaking the page.
  */
 export function formatDate(
   date: Date | string | number,
   languageCode?: string,
   pattern = 'PP',
 ): string {
-  return formatWithPattern(new Date(date), pattern, { locale: getLanguage(languageCode).dateFns })
+  const value = new Date(date)
+  if (!isValid(value)) return ''
+  return formatWithPattern(value, pattern, { locale: getLanguage(languageCode).dateFns })
 }
 
 /** Date and price formatters bound to the active UI language; re-render on language change. */

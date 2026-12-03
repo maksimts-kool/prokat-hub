@@ -1,4 +1,4 @@
-using FluentValidation;
+﻿using FluentValidation;
 using ProkatHub.Api.Dtos;
 
 namespace ProkatHub.Api.Validation;
@@ -78,12 +78,16 @@ public sealed class ItemRequestValidator : AbstractValidator<ItemRequest>
             .Must(s => s!.Select(spec => spec?.Key?.Trim()).Distinct().Count() == s!.Count)
             .WithMessage("Each specification key may appear only once.")
             .When(x => x.Specifications is not null);
-        RuleForEach(x => x.Specifications).ChildRules(spec =>
-        {
-            spec.RuleFor(s => s.Key).NotEmpty().Matches(SpecificationKeyPattern)
-                .WithMessage("Key must be camelCase letters and digits, e.g. \"cpu\" or \"flightTime\".");
-            spec.RuleFor(s => s.Value).NotEmpty().MaximumLength(200);
-        });
+        // A null entry would otherwise skip the child rules below and fail later in the service. Must() rather than
+        // NotNull(), which the OpenAPI document would read as "specifications is required".
+        RuleForEach(x => x.Specifications)
+            .Must(spec => spec is not null).WithMessage("A specification must have a key and a value.")
+            .ChildRules(spec =>
+            {
+                spec.RuleFor(s => s.Key).NotEmpty().Matches(SpecificationKeyPattern)
+                    .WithMessage("Key must be camelCase letters and digits, e.g. \"cpu\" or \"flightTime\".");
+                spec.RuleFor(s => s.Value).NotEmpty().MaximumLength(200);
+            });
     }
 
     public const int MaxSpecifications = 20;

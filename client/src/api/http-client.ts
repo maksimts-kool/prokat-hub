@@ -87,9 +87,15 @@ async function readBody(response: Response): Promise<unknown> {
   if (!contentType.includes('json')) return text
   try {
     return JSON.parse(text)
-  } catch (error) {
-    // An error body that says JSON but isn't (e.g. from a proxy) still becomes an ApiError.
-    if (response.ok) throw error
+  } catch {
+    // A body that says JSON but isn't (e.g. from a proxy) still becomes an ApiError.
+    if (response.ok) {
+      throw new ApiError(
+        response.status,
+        undefined,
+        'The server sent a response that could not be read.',
+      )
+    }
     return text
   }
 }

@@ -125,6 +125,8 @@ builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddControllers(options =>
 {
     options.Filters.Add<FluentValidationFilter>();
+    // Dates and amounts in the query string must be in one exact format (yyyy-MM-dd, 12.50), like in JSON bodies.
+    options.ModelBinderProviders.Insert(0, new StrictQueryValueBinderProvider());
     // Non-nullable strings are not implicitly [Required]; the validators decide what is required.
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
 }).AddJsonOptions(options =>
@@ -173,7 +175,8 @@ builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database");
 
 var app = builder.Build();
 
-if (!isGeneratingOpenApiDocument)
+// Database:InitializeOnStartup=false skips it, e.g. for HTTP tests that only send requests the API rejects.
+if (!isGeneratingOpenApiDocument && app.Configuration.GetValue("Database:InitializeOnStartup", true))
 {
     await using var scope = app.Services.CreateAsyncScope();
     var initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();

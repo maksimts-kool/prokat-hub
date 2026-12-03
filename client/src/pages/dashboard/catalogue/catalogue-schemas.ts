@@ -100,7 +100,11 @@ function isHttpUrl(value: string) {
 
 export function itemSchema(t: TFunction) {
   return z.object({
-    categoryId: z.string().min(1, t('admin.items.chooseCategory')).transform(Number),
+    // The select gives the id as text; anything but a positive whole number would become NaN or 0.
+    categoryId: z
+      .string()
+      .regex(/^[1-9]\d*$/, t('admin.items.chooseCategory'))
+      .transform(Number),
     name: z
       .string()
       .trim()

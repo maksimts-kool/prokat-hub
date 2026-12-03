@@ -4,7 +4,6 @@ import { useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
-import { z } from 'zod'
 import { apiErrorMessage } from '@/api/error-message'
 import { usePostApiAuthLogin } from '@/api/generated/auth/auth'
 import { isApiError } from '@/api/http-client'
@@ -14,6 +13,7 @@ import { AuthCard } from '@/components/auth-card'
 import { FormAlert } from '@/components/form-alert'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
+import { loginSchema } from '@/lib/auth-schemas'
 
 /**
  * Log in (`POST /api/auth/login`). On success the token is stored and the `GuestOnly` route guard
@@ -25,19 +25,7 @@ export function LoginPage() {
   const location = useLocation()
   const login = usePostApiAuthLogin({ mutation: { meta: errorsShownInline } })
 
-  // Same rules as LoginRequestValidator on the server.
-  const schema = useMemo(
-    () =>
-      z.object({
-        email: z
-          .string()
-          .trim()
-          .min(1, t('auth.validation.emailRequired'))
-          .pipe(z.email(t('auth.validation.emailInvalid'))),
-        password: z.string().min(1, t('auth.validation.passwordRequired')),
-      }),
-    [t],
-  )
+  const schema = useMemo(() => loginSchema(t), [t])
 
   const {
     register,

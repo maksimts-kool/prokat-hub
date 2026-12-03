@@ -1,4 +1,13 @@
-import { format, startOfMonth, startOfYear, subDays, subMonths, endOfMonth } from 'date-fns'
+import {
+  endOfMonth,
+  format,
+  isValid,
+  parseISO,
+  startOfMonth,
+  startOfYear,
+  subDays,
+  subMonths,
+} from 'date-fns'
 
 /** The ranges offered as one click; `custom` uses the `from` and `to` in the URL. */
 export const rangePresets = [
@@ -19,9 +28,9 @@ export function isPreset(value: string | null): value is RangePreset {
 
 const iso = (date: Date) => format(date, 'yyyy-MM-dd')
 
-/** A `yyyy-MM-dd` from the URL, or nothing for a missing or malformed one. */
+/** A `yyyy-MM-dd` from the URL, or nothing for a missing, malformed or impossible one (2026-13-45). */
 export function dateParam(value: string | null): string | undefined {
-  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined
+  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) && isValid(parseISO(value)) ? value : undefined
 }
 
 /**

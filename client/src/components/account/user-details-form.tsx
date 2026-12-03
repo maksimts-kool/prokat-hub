@@ -1,10 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { format, subYears } from 'date-fns'
 import { Cake, Home, Loader2, MapPin, Phone, User } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 import { apiErrorMessage, serverFieldErrors } from '@/api/error-message'
 import { usePutApiAuthMeDetails } from '@/api/generated/auth/auth'
 import type { UserDto } from '@/api/generated/model'
@@ -13,6 +11,7 @@ import { useAuth } from '@/auth/auth-context'
 import { FormAlert } from '@/components/form-alert'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
+import { latestBirthDateFor, MINIMUM_AGE, userDetailsSchema } from '@/lib/auth-schemas'
 import { cn } from '@/lib/utils'
 
 const fields = [
@@ -23,9 +22,6 @@ const fields = [
   'city',
   'postalCode',
 ] as const
-
-/** Same age as AuthService.MinimumAge on the server. */
-export const MINIMUM_AGE = 18
 
 interface UserDetailsFormProps {
   /** Called with the saved user, after the auth context has it. */
@@ -53,51 +49,9 @@ export function UserDetailsForm({
   const { user, updateUser } = useAuth()
   const save = usePutApiAuthMeDetails({ mutation: { meta: errorsShownInline } })
   // The latest allowed birth date: today, minus the minimum age. Fixed for the life of the form.
-  const [latestBirthDate] = useState(() => format(subYears(new Date(), MINIMUM_AGE), 'yyyy-MM-dd'))
+  const [latestBirthDate] = useState(() => latestBirthDateFor())
 
-  // Same rules as UpdateUserDetailsRequestValidator and the age check in AuthService.
-  const schema = useMemo(
-    () =>
-      z.object({
-        fullName: z
-          .string()
-          .trim()
-          .min(1, t('register.validation.nameRequired'))
-          .min(2, t('register.validation.nameShort'))
-          .max(120, t('register.validation.nameLong')),
-        phoneNumber: z
-          .string()
-          .trim()
-          .min(1, t('details.validation.phoneRequired'))
-          .max(30, t('details.validation.phoneInvalid'))
-          .regex(/^\+?[0-9][0-9 ()-]{5,}$/, t('details.validation.phoneInvalid')),
-        dateOfBirth: z
-          .string()
-          .min(1, t('details.validation.birthRequired'))
-          .refine((value) => value >= '1900-01-01', t('details.validation.birthInvalid'))
-          .refine(
-            (value) => value <= latestBirthDate,
-            t('details.validation.tooYoung', { age: MINIMUM_AGE }),
-          ),
-        addressLine: z
-          .string()
-          .trim()
-          .min(1, t('details.validation.addressRequired'))
-          .max(200, t('details.validation.tooLong')),
-        city: z
-          .string()
-          .trim()
-          .min(1, t('details.validation.cityRequired'))
-          .max(100, t('details.validation.tooLong')),
-        postalCode: z
-          .string()
-          .trim()
-          .min(1, t('details.validation.postalRequired'))
-          .max(20, t('details.validation.postalInvalid'))
-          .regex(/^[A-Za-z0-9][A-Za-z0-9 -]*$/, t('details.validation.postalInvalid')),
-      }),
-    [t, latestBirthDate],
-  )
+  const schema = useMemo(() => userDetailsSchema(t, latestBirthDate), [t, latestBirthDate])
 
   const {
     register,

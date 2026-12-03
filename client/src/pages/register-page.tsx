@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { toast } from 'sonner'
-import { z } from 'zod'
 import { apiErrorMessage, serverFieldErrors } from '@/api/error-message'
 import { usePostApiAuthRegister } from '@/api/generated/auth/auth'
 import { isApiError } from '@/api/http-client'
@@ -15,6 +14,7 @@ import { AuthCard } from '@/components/auth-card'
 import { FormAlert } from '@/components/form-alert'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
+import { registerSchema } from '@/lib/auth-schemas'
 
 const fields = ['fullName', 'email', 'password'] as const
 
@@ -29,31 +29,7 @@ export function RegisterPage() {
   const location = useLocation()
   const registerAccount = usePostApiAuthRegister({ mutation: { meta: errorsShownInline } })
 
-  // Same rules as RegisterRequestValidator and the Identity password options on the server.
-  const schema = useMemo(() => {
-    const passwordRule = t('register.passwordRule')
-    return z.object({
-      fullName: z
-        .string()
-        .trim()
-        .min(1, t('register.validation.nameRequired'))
-        .min(2, t('register.validation.nameShort'))
-        .max(120, t('register.validation.nameLong')),
-      email: z
-        .string()
-        .trim()
-        .min(1, t('auth.validation.emailRequired'))
-        .max(256, t('auth.validation.emailInvalid'))
-        .pipe(z.email(t('auth.validation.emailInvalid'))),
-      password: z
-        .string()
-        .min(8, passwordRule)
-        .max(100, t('register.validation.passwordLong'))
-        .regex(/[A-Z]/, passwordRule)
-        .regex(/[a-z]/, passwordRule)
-        .regex(/[0-9]/, passwordRule),
-    })
-  }, [t])
+  const schema = useMemo(() => registerSchema(t), [t])
 
   const {
     register,
